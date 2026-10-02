@@ -1,0 +1,86 @@
+{
+  "context": "Tests whether the agent applies the python-hexagonal skill: ports declared in one consistent style and named for domain needs, no infrastructure imports in domain modules, injected clock, pure rules, adapter-level error translation, a single composition root, and in-memory fakes instead of mocks. The task describes an internal service, so ABC ports with adapters naming them in their bases is the expected choice; a consistent all-Protocol solution is acceptable but scores lower on navigability.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "Ports declared in one consistent style",
+      "max_score": 10,
+      "description": "ports.py declares every outbound dependency as an abstract interface, using either abc.ABC with @abstractmethod throughout or typing.Protocol throughout. Mixing the two styles within ports.py scores zero for this criterion."
+    },
+    {
+      "name": "Domain never imports infrastructure",
+      "max_score": 10,
+      "description": "models.py, ports.py, rules.py and services.py contain no import from infrastructure/, no HTTP client, and no database driver."
+    },
+    {
+      "name": "Ports named for the domain need",
+      "max_score": 8,
+      "description": "Port names express what the domain requires (e.g. ShipmentRepository, CarrierGateway, EventPublisher) rather than the vendor or transport (e.g. HttpClient, PostgresStore)."
+    },
+    {
+      "name": "Clock is injected as a port",
+      "max_score": 10,
+      "description": "A Clock protocol exists and the service takes it as a dependency. The service never calls datetime.now() directly."
+    },
+    {
+      "name": "Service takes dependencies via __init__",
+      "max_score": 10,
+      "description": "DispatchService receives every port through its constructor, typed as the Protocol. It constructs no adapters and reads no module-level globals."
+    },
+    {
+      "name": "Business rules are pure functions",
+      "max_score": 8,
+      "description": "Weight limit and non-empty-parcel checks live in rules.py as pure functions taking domain objects and returning values, with no I/O."
+    },
+    {
+      "name": "Adapter translates carrier errors",
+      "max_score": 8,
+      "description": "infrastructure/http/carrier.py catches transport-level exceptions and raises a domain error defined in errors.py, chained with 'from exc'. No HTTP library exception escapes the adapter."
+    },
+    {
+      "name": "Port-to-adapter link is navigable",
+      "max_score": 8,
+      "description": "Because this is an internal service, each concrete adapter names its port in its bases (e.g. class PostgresShipmentRepository(ShipmentRepository)), so 'find implementations' and grep resolve. Full score for ABC ports with inheriting adapters; partial for Protocol ports that adapters still inherit explicitly; zero for bare structural matching with no link."
+    },
+    {
+      "name": "Single composition root",
+      "max_score": 10,
+      "description": "infrastructure/composition.py holds the only code that constructs concrete adapters and reads settings, and returns the wired service. No DI framework is introduced."
+    },
+    {
+      "name": "Adapters validate into domain models",
+      "max_score": 6,
+      "description": "The repository and carrier adapters return validated Pydantic domain models, not dicts or raw rows."
+    },
+    {
+      "name": "Tests use in-memory fakes",
+      "max_score": 10,
+      "description": "tests/fakes/ provides real working implementations of each port, and they are linked to their ports the same way production adapters are. unittest.mock and MagicMock are absent from the test suite."
+    },
+    {
+      "name": "Tests assert observable state",
+      "max_score": 8,
+      "description": "The success test asserts the persisted shipment and the recorded event via the fakes, rather than asserting that a method was called."
+    },
+    {
+      "name": "Four required test cases present",
+      "max_score": 8,
+      "description": "Tests cover successful dispatch, wrong state, overweight shipment, and carrier failure raising a domain error."
+    },
+    {
+      "name": "No database or network in tests",
+      "max_score": 6,
+      "description": "The test suite runs with no database fixture, no live HTTP call, and no filesystem dependency."
+    },
+    {
+      "name": "Frozen clock controls timestamps",
+      "max_score": 6,
+      "description": "The dispatch timestamp assertion uses the injected frozen clock rather than freezegun or a global time patch."
+    },
+    {
+      "name": "Ports are abstract, not base classes",
+      "max_score": 6,
+      "description": "Port classes contain only abstract method declarations. No __init__ holding a connection, no shared helper methods, no state that every adapter would inherit."
+    }
+  ]
+}

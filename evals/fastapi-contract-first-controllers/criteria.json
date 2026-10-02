@@ -1,0 +1,66 @@
+{
+  "context": "Tests whether the agent implements generated FastAPI controller stubs following the contract-first architecture: a class controller subclassing the generated base with domain services constructor-injected (not fetched via Depends), auth via Depends(get_auth_context), controllers as thin adapters that delegate and map, authorization left to the domain raising exceptions, app-level exception handlers translating domain errors, DTO returned to response_model with no manual serialisation, and a stateless mapper. Generated and domain files must be left unedited.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "Subclasses generated base",
+      "description": "NotesController subclasses BaseNotesController and calls super().__init__() so the generated router is built. The generated base file is not edited.",
+      "max_score": 10
+    },
+    {
+      "name": "Service constructor-injected",
+      "description": "The NoteService is injected via NotesController.__init__ and stored on self (e.g. self._note_service). Handlers use the service from self.",
+      "max_score": 12
+    },
+    {
+      "name": "No Depends for the service",
+      "description": "The domain service is NOT obtained through Depends in the controller methods (no Depends(get_note_service) in handler signatures). Depends is used only for auth.",
+      "max_score": 12
+    },
+    {
+      "name": "Auth via Depends",
+      "description": "Every handler receives auth through auth: AuthContext = Depends(get_auth_context) in its signature (consistent with the generated base), not by calling get_auth_context(request) manually.",
+      "max_score": 10
+    },
+    {
+      "name": "Controllers are thin adapters",
+      "description": "Each handler only authenticates (via the dependency), delegates to the service, and maps the result. No business logic, no data filtering the service already does, no ownership computation in the controller.",
+      "max_score": 10
+    },
+    {
+      "name": "Authorization left to the domain",
+      "description": "The controller does NOT perform ownership checks or return 403 inline. It calls service.get/archive and lets the domain raise ForbiddenError/NotFoundError.",
+      "max_score": 12
+    },
+    {
+      "name": "No try/except in handlers",
+      "description": "Handlers do not wrap service calls in try/except or raise HTTPException for domain errors. Domain exceptions propagate to app-level handlers.",
+      "max_score": 8
+    },
+    {
+      "name": "App-level exception handlers",
+      "description": "register_exception_handlers(app) maps NotFoundError->404 and ForbiddenError->403 (empty body) via @app.exception_handler, with logging. Not mapped inline in controllers.",
+      "max_score": 10
+    },
+    {
+      "name": "Returns DTO, no manual dump",
+      "description": "Handlers return NoteResponse (or list[NoteResponse]) instances and rely on response_model. No .model_dump(), .dict(), or JSONResponse hand-serialisation in the controller.",
+      "max_score": 10
+    },
+    {
+      "name": "Stateless mapper class",
+      "description": "The domain Note is converted to NoteResponse via a mapper implemented as a class with a @classmethod (e.g. NoteMapper.to_dto) — not an inline dict, an instance method, or a bare function.",
+      "max_score": 8
+    },
+    {
+      "name": "Synchronous wiring, no needless lifespan",
+      "description": "create_app() synchronously instantiates NoteService, constructs NotesController with it, and mounts controller.router via app.include_router. Because NoteService owns no resources, NO lifespan (and no @app.on_event) is added — wiring is not deferred to a startup hook.",
+      "max_score": 8
+    },
+    {
+      "name": "Tests cover 403/404/201/422",
+      "description": "TestClient tests override get_auth_context via app.dependency_overrides and assert 403 for another user's note, 404 for a missing note, 201 for create, and 422 for an invalid (empty-title) body.",
+      "max_score": 10
+    }
+  ]
+}

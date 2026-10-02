@@ -1,0 +1,66 @@
+{
+  "context": "Tests whether the agent builds a Typer CLI tool following the prescribed patterns: Annotated parameters, sync/async split, correct error handling to stderr, KeyboardInterrupt handling, and pyproject.toml entry point registration.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "Typer not argparse",
+      "description": "Uses typer.Typer() as the CLI framework — does NOT import argparse, Click, or use sys.argv directly",
+      "max_score": 8
+    },
+    {
+      "name": "Annotated arguments",
+      "description": "All positional arguments declared as Annotated[type, typer.Argument(...)] — not bare type hints or undecorated parameters",
+      "max_score": 8
+    },
+    {
+      "name": "Annotated options",
+      "description": "All optional flags declared as Annotated[type, typer.Option(...)] — not bare type hints",
+      "max_score": 8
+    },
+    {
+      "name": "Sync command entry point",
+      "description": "The @app.command() function is synchronous (no async def) and calls asyncio.run() to delegate to async work",
+      "max_score": 10
+    },
+    {
+      "name": "Private async function",
+      "description": "Async work is isolated in a private function named with a leading underscore (e.g. _run, _process) — not directly in the Typer command",
+      "max_score": 8
+    },
+    {
+      "name": "asyncio.run once",
+      "description": "asyncio.run() is called exactly once per command invocation (not multiple times, not inside a loop)",
+      "max_score": 8
+    },
+    {
+      "name": "Errors to stderr",
+      "description": "Error messages use typer.echo(..., err=True) — does NOT use print() for any output",
+      "max_score": 8
+    },
+    {
+      "name": "No print() usage",
+      "description": "Does NOT call print() anywhere — all output uses typer.echo()",
+      "max_score": 8
+    },
+    {
+      "name": "KeyboardInterrupt handled",
+      "description": "KeyboardInterrupt is caught and raises typer.Exit(code=130)",
+      "max_score": 10
+    },
+    {
+      "name": "Non-zero exit on failure",
+      "description": "Exceptions other than KeyboardInterrupt cause a non-zero exit code (raises typer.Exit(code=1) or typer.BadParameter)",
+      "max_score": 8
+    },
+    {
+      "name": "pyproject.toml entry point",
+      "description": "The CLI command is registered under [project.scripts] in pyproject.toml",
+      "max_score": 8
+    },
+    {
+      "name": "pydantic-settings config",
+      "description": "Any configuration (API keys, URLs, settings) uses pydantic-settings BaseSettings — does NOT read os.environ directly",
+      "max_score": 8
+    }
+  ]
+}

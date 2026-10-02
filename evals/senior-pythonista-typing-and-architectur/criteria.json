@@ -1,0 +1,71 @@
+{
+  "context": "Tests whether the agent applies senior Pythonista patterns: collections.abc collection types, frozen Pydantic models with model_copy, abstract interfaces for ports, pydantic-settings for config, Result type for recoverable errors, and correct logging format.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "collections.abc imports",
+      "description": "Collection type hints use collections.abc (Sequence, Mapping, Callable, Iterator) — NOT typing.Sequence, typing.Mapping, typing.Callable, or typing.Iterator",
+      "max_score": 8
+    },
+    {
+      "name": "Port declared as an abstract interface",
+      "description": "The CouponRepository port is declared as an abstract interface — either typing.Protocol or abc.ABC with @abstractmethod. A bare class with method bodies, or a concrete class used as the type hint, scores zero. Either style is acceptable here; the choice between them is scored by the python-hexagonal eval.",
+      "max_score": 10
+    },
+    {
+      "name": "Pydantic models frozen",
+      "description": "Domain Pydantic models use ConfigDict(frozen=True) or model_config with frozen=True",
+      "max_score": 8
+    },
+    {
+      "name": "model_copy for mutation",
+      "description": "Modified domain model instances are created via model_copy(update={...}) — NOT by direct attribute assignment or constructing a new object with all fields",
+      "max_score": 10
+    },
+    {
+      "name": "Result type for recoverable failures",
+      "description": "Expected, recoverable failure paths use a Result/Ok/Err type pattern — NOT raising exceptions for control flow",
+      "max_score": 10
+    },
+    {
+      "name": "Ok and Err are frozen dataclasses",
+      "description": "Ok and Err are implemented as @dataclass(frozen=True) classes — not plain classes or NamedTuples",
+      "max_score": 8
+    },
+    {
+      "name": "pydantic-settings for config",
+      "description": "Configuration uses pydantic-settings BaseSettings class — does NOT read os.environ[] or os.getenv() directly",
+      "max_score": 8
+    },
+    {
+      "name": "Settings frozen",
+      "description": "Settings class uses ConfigDict(frozen=True) or model_config with frozen=True",
+      "max_score": 6
+    },
+    {
+      "name": "% logging format",
+      "description": "All logging calls use % formatting (logger.info('msg %s', val)) — NOT f-string interpolation inside log calls (logger.info(f'msg {val}'))",
+      "max_score": 8
+    },
+    {
+      "name": "Module-level logger",
+      "description": "loggers are declared at module level as logger = logging.getLogger(__name__) — not inside functions or classes",
+      "max_score": 6
+    },
+    {
+      "name": "Complete type hints",
+      "description": "All function and method signatures have complete type annotations (parameters and return types) — no missing or Any return types",
+      "max_score": 8
+    },
+    {
+      "name": "No forward-ref string annotations",
+      "description": "Forward references use 'from __future__ import annotations' — NOT string literal type hints like 'MyClass' in signatures",
+      "max_score": 6
+    },
+    {
+      "name": "DataFrames not in domain",
+      "description": "If pandas is used, DataFrames are converted to domain objects before passing to domain services — no DataFrame parameters in service or domain method signatures",
+      "max_score": 4
+    }
+  ]
+}

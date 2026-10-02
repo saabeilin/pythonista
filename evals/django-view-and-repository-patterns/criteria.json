@@ -1,0 +1,66 @@
+{
+  "context": "Tests whether the agent implements a Django REST endpoint following the prescribed patterns: Pydantic validation in views (no DRF), ORM confined to infrastructure/db/, transaction.atomic() in the repository, queryset evaluation before leaving the repository, and select_related/prefetch_related at the query site.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "No DRF imports",
+      "description": "No import of rest_framework, serializers, APIView, or any DRF components anywhere in the codebase",
+      "max_score": 10
+    },
+    {
+      "name": "Pydantic request validation",
+      "description": "Request body is parsed and validated using a Pydantic BaseModel (model_validate_json or model_validate) — not Django forms or manual dict access",
+      "max_score": 10
+    },
+    {
+      "name": "422 on validation failure",
+      "description": "Returns JsonResponse with status=422 when Pydantic ValidationError is raised",
+      "max_score": 8
+    },
+    {
+      "name": "ORM confined to infrastructure",
+      "description": "Django ORM model imports appear only in infrastructure/db/ files — views and domain services do NOT import ORM models",
+      "max_score": 10
+    },
+    {
+      "name": "Domain Pydantic models",
+      "description": "Domain models are Pydantic BaseModel classes (in domain/models.py or similar) — NOT Django ORM models used as domain objects",
+      "max_score": 8
+    },
+    {
+      "name": "transaction.atomic in repository",
+      "description": "transaction.atomic() is used inside the repository class methods — NOT in view functions or service layer",
+      "max_score": 10
+    },
+    {
+      "name": "Queryset evaluated at boundary",
+      "description": "Repository methods return evaluated Python lists or objects (via list() or iteration) — NOT raw QuerySet objects",
+      "max_score": 10
+    },
+    {
+      "name": "select_related at query site",
+      "description": "select_related() or prefetch_related() is called at the ORM query site inside the repository — not after the fact in the service or view",
+      "max_score": 8
+    },
+    {
+      "name": "Views contain no business logic",
+      "description": "View functions/classes only parse requests, call a service or use case, and return a response — no business rules or calculations",
+      "max_score": 8
+    },
+    {
+      "name": "Frozen domain models",
+      "description": "Domain Pydantic models use ConfigDict(frozen=True) or model_config with frozen=True",
+      "max_score": 8
+    },
+    {
+      "name": "pydantic-settings config",
+      "description": "Any application settings use pydantic-settings BaseSettings — does NOT read os.environ directly",
+      "max_score": 5
+    },
+    {
+      "name": "Type hints complete",
+      "description": "All function and method signatures include complete return type and parameter type annotations",
+      "max_score": 5
+    }
+  ]
+}

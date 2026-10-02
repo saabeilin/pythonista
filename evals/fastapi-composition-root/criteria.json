@@ -1,0 +1,71 @@
+{
+  "context": "Tests whether the agent wires a FastAPI service with the prescribed separations: (1) a hand-rolled domain composition root vs FastAPI's request-scoped DI, and (2) synchronous wiring vs async resource lifecycle. Expects a Container that owns the object graph, is constructed synchronously via a plain function (not an async factory), and imports no FastAPI; thin Depends adapters that only read composed services off app.state; all wiring (container build, app.state) done synchronously in create_app(); a minimal lifespan attached only for engine disposal (teardown-only, no wiring, no on_event); and app-level exception handlers mapping domain errors to HTTP status codes.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "Container owns the graph",
+      "description": "A Container (composition root) class builds the engine, both repositories, and both services, and exposes the services (e.g. self.shipment_service, self.carrier_service). The service objects are constructed once in the container, not elsewhere.",
+      "max_score": 10
+    },
+    {
+      "name": "Container is framework-free",
+      "description": "composition.py imports nothing from fastapi/starlette. The composition root knows only about the domain and infrastructure, not HTTP.",
+      "max_score": 12
+    },
+    {
+      "name": "Synchronous composition root",
+      "description": "The composition root is exposed as a plain synchronous function (e.g. build_container(settings)) and the Container is constructed synchronously (no async def factory, no await, no async context manager for building the graph). Uses create_engine (sync), not an awaited pool creation.",
+      "max_score": 12
+    },
+    {
+      "name": "Wiring happens in create_app",
+      "description": "The container is built and stored on app.state synchronously inside create_app() (or at app construction), NOT inside the lifespan. The lifespan does not construct the container or services.",
+      "max_score": 12
+    },
+    {
+      "name": "lifespan is teardown-only, not on_event",
+      "description": "If present, the lifespan async context manager only disposes the container after yield (await container.aclose()/dispose) and does no wiring. @app.on_event is NOT used.",
+      "max_score": 10
+    },
+    {
+      "name": "Engine disposed at shutdown",
+      "description": "The engine is released on shutdown by awaiting the container's disposal method (which calls engine.dispose()) after the lifespan yield.",
+      "max_score": 8
+    },
+    {
+      "name": "Container stored on app.state",
+      "description": "The composed container (or its services) is stored on app.state (e.g. app.state.container = ...) so dependencies can reach it per request.",
+      "max_score": 8
+    },
+    {
+      "name": "Thin Depends adapters",
+      "description": "dependencies.py provides FastAPI dependency callables that read the already-composed service off request.app.state (e.g. request.app.state.container.shipment_service) and return it.",
+      "max_score": 10
+    },
+    {
+      "name": "Adapters construct nothing",
+      "description": "The dependency adapters do NOT instantiate services, repositories, or engines. They only look up and return what the composition root already built.",
+      "max_score": 12
+    },
+    {
+      "name": "App-level exception handlers",
+      "description": "register_exception_handlers(app) registers handlers via @app.exception_handler(...) mapping NotFoundError->404, ForbiddenError->403, ConflictError->409. Mapping is centralized, not inline per route.",
+      "max_score": 8
+    },
+    {
+      "name": "ForbiddenError returns empty body",
+      "description": "The ForbiddenError handler returns a 403 with an empty body (e.g. {}), not a descriptive error payload.",
+      "max_score": 4
+    },
+    {
+      "name": "Health endpoint",
+      "description": "A GET /health endpoint returns {\"status\": \"ok\"} and is defined in create_app() outside any domain router.",
+      "max_score": 4
+    },
+    {
+      "name": "create_app factory",
+      "description": "The app is produced by a create_app() factory (not a bare module-level app built with import-time service construction), and exposes an app suitable for uvicorn shipmentsvc.app:app.",
+      "max_score": 6
+    }
+  ]
+}

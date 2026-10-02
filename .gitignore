@@ -1,0 +1,16 @@
+# Agent / tool state
+**/.claude/
+.tessl/
+graphify-out/
+
+# Editors
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/

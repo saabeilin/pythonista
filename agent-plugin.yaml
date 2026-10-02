@@ -1,0 +1,30 @@
+schemaVersion: 1
+name: saabeilin/pythonista
+version: 0.9.0
+description: Multi-level tile covering most common Python use-cases
+source:
+  repository: https://github.com/saabeilin/pythonista
+  tesslIdentity: saabeilin/pythonista
+artifacts:
+  rules:
+    - id: detect-python-framework
+      path: rules/detect-python-framework.md
+      activation:
+        mode: always
+  skills:
+    - id: senior-pythonista
+      path: skills/senior-pythonista
+    - id: python-hexagonal
+      path: skills/python-hexagonal
+    - id: python-testing
+      path: skills/python-testing
+    - id: python-django
+      path: skills/python-django
+    - id: python-sanic
+      path: skills/python-sanic
+    - id: python-fastapi
+      path: skills/python-fastapi
+    - id: python-cli
+      path: skills/python-cli
+    - id: pip-to-uv
+      path: skills/pip-to-uv

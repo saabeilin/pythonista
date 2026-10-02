@@ -1,0 +1,61 @@
+{
+  "context": "Tests whether the agent implements Sanic handlers following the prescribed patterns: get_auth_context as first line, handle_service_exceptions wrapping, mapper pattern with model_dump(mode='json'), 403 not 401 for authorization failures, and correct app wiring via before_server_start.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "get_auth_context first",
+      "description": "get_auth_context(request) is the very first statement in every handler method body (before any service calls, conditionals, or body parsing)",
+      "max_score": 12
+    },
+    {
+      "name": "handle_service_exceptions wrapping",
+      "description": "All domain service calls are wrapped inside 'async with handle_service_exceptions(logger):' blocks",
+      "max_score": 12
+    },
+    {
+      "name": "Mapper used",
+      "description": "Domain objects returned from services are mapped through a dedicated Mapper class (e.g. OrderMapper.to_presentation()) before being serialised",
+      "max_score": 10
+    },
+    {
+      "name": "model_dump mode json",
+      "description": "Response serialisation uses .model_dump(mode=\"json\") — not .dict(), .json(), or plain model_dump() without mode argument",
+      "max_score": 10
+    },
+    {
+      "name": "No 401 returned",
+      "description": "No handler returns HTTP status 401 — authorization failures use 403",
+      "max_score": 10
+    },
+    {
+      "name": "403 with empty body",
+      "description": "Authorization failure responses return sanic.json({}, status=403) — not a descriptive error body",
+      "max_score": 8
+    },
+    {
+      "name": "Warning logged on auth failure",
+      "description": "A logger.warning() call is made when an authorization check fails",
+      "max_score": 8
+    },
+    {
+      "name": "before_server_start wiring",
+      "description": "Services are instantiated and injected into blueprints inside a @app.before_server_start listener — not at module import time",
+      "max_score": 10
+    },
+    {
+      "name": "Mapper is stateless class",
+      "description": "Mapper is implemented as a class with @classmethod methods — not a standalone function or instance method",
+      "max_score": 8
+    },
+    {
+      "name": "Module-level logger",
+      "description": "logger is created at module level using logging.getLogger(__name__) — not inside handler methods",
+      "max_score": 6
+    },
+    {
+      "name": "% format in logging",
+      "description": "All logging calls use %-style formatting (e.g. logger.warning('msg %s', value)) — not f-strings in log calls",
+      "max_score": 6
+    }
+  ]
+}

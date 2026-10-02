@@ -1,0 +1,66 @@
+{
+  "context": "Tests whether the agent structures a pytest test suite following prescribed conventions: directory mirroring src/, canonical fakes/, unit tests as plain functions, workflow tests as classes, test naming pattern, parametrize with ids=, and correct pyproject.toml configuration.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "tests/unit mirrors src",
+      "description": "tests/unit/ directory structure mirrors the src/ directory structure exactly (same module hierarchy)",
+      "max_score": 8
+    },
+    {
+      "name": "tests/fakes/ directory",
+      "description": "Contains a tests/fakes/ directory with shared in-memory adapter implementations",
+      "max_score": 8
+    },
+    {
+      "name": "No Mock in unit tests",
+      "description": "Unit tests do NOT import or use unittest.mock.Mock — use in-memory fakes from tests/fakes/ instead",
+      "max_score": 10
+    },
+    {
+      "name": "Unit tests as functions",
+      "description": "Tests in tests/unit/ are plain pytest functions (def test_...) — NOT inside test classes",
+      "max_score": 8
+    },
+    {
+      "name": "Workflow tests as classes",
+      "description": "Tests in tests/workflow/ are organized inside test classes (class TestXxx:) with individual test methods",
+      "max_score": 8
+    },
+    {
+      "name": "Test naming pattern",
+      "description": "Test function names follow the pattern test_<unit>_<condition>_<expected_outcome> (e.g. test_calculator_when_divisor_is_zero_raises_value_error)",
+      "max_score": 10
+    },
+    {
+      "name": "parametrize with ids",
+      "description": "At least one parametrized test uses ids= parameter in @pytest.mark.parametrize",
+      "max_score": 8
+    },
+    {
+      "name": "pyproject testpaths",
+      "description": "pyproject.toml [tool.pytest.ini_options] sets testpaths = [\"tests/unit\", \"tests/workflow\"]",
+      "max_score": 8
+    },
+    {
+      "name": "pyproject addopts",
+      "description": "pyproject.toml [tool.pytest.ini_options] sets addopts = \"-ra -q --strict-markers\"",
+      "max_score": 8
+    },
+    {
+      "name": "ruff C901 configured",
+      "description": "pyproject.toml configures ruff C901 lint rule and sets max-complexity = 10",
+      "max_score": 8
+    },
+    {
+      "name": "No unittest.mock.patch on own code",
+      "description": "Does NOT use unittest.mock.patch to patch functions or classes defined within the project's own src/ directory",
+      "max_score": 8
+    },
+    {
+      "name": "No duplicate fakes",
+      "description": "Fake/in-memory adapter implementations appear only in tests/fakes/ — not redefined in individual test files or conftest.py files",
+      "max_score": 8
+    }
+  ]
+}
