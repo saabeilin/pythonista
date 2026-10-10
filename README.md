@@ -44,10 +44,10 @@ brew install jbaruch/agentic-context-registry/acr
 Then install this package and write the agent files:
 
 ```bash
-acr install github:saabeilin/pythonista-agent-plugin
+acr install github:saabeilin/pythonista
 acr realize
 ```
 
-The first `acr install` asks which agents you use (Claude Code, Codex, Cursor). Pin a version with `github:saabeilin/pythonista-agent-plugin@v0.9.0`. Remove the package with `acr uninstall github:saabeilin/pythonista-agent-plugin`.
+The first `acr install` asks which agents you use (Claude Code, Codex, Cursor). Pin a version with `github:saabeilin/pythonista@v0.9.0`. Remove the package with `acr uninstall github:saabeilin/pythonista`.
 
 The package is defined in `agent-plugin.yaml`.
