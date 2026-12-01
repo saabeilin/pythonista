@@ -185,12 +185,12 @@ import-tool/
 
 ```python
 from pydantic import Field
-from pydantic import ConfigDict
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class ToolSettings(BaseSettings):
-    model_config = ConfigDict(env_file=".env", frozen=True)
+    # validate_by_name lets callers pass api_url=...; without it ty reports unknown-argument
+    model_config = SettingsConfigDict(env_file=".env", frozen=True, validate_by_name=True)
 
     api_url: str = Field(alias="API_URL")
     api_key: str = Field(alias="API_KEY")
@@ -242,7 +242,7 @@ def run(
 
 
 async def _run(input_file: Path, api_url: str, batch_size: int) -> None:
-    settings = ToolSettings(api_url=api_url)  # type: ignore[call-arg]
+    settings = ToolSettings(api_url=api_url)
     imported = failed = 0
 
     async with CustomerApiClient(base_url=settings.api_url, api_key=settings.api_key) as client:

@@ -34,7 +34,6 @@ tests/
 
 ```python
 """In-memory adapters. Import from here in all tests."""
-from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -91,6 +90,8 @@ class InMemoryNotifier:
 ## `tests/builders.py`
 
 ```python
+from typing import Self
+
 from src.fulfilment.models import Order, OrderLine
 
 
@@ -105,19 +106,19 @@ class OrderBuilder:
         ]
         self._status = "pending"
 
-    def with_id(self, order_id: int) -> "OrderBuilder":
+    def with_id(self, order_id: int) -> Self:
         self._id = order_id
         return self
 
-    def with_line(self, sku: str, qty: int, price: int = 500) -> "OrderBuilder":
+    def with_line(self, sku: str, qty: int, price: int = 500) -> Self:
         self._lines.append(OrderLine(sku=sku, quantity=qty, unit_price_cents=price))
         return self
 
-    def as_picking(self) -> "OrderBuilder":
+    def as_picking(self) -> Self:
         self._status = "picking"
         return self
 
-    def as_shipped(self) -> "OrderBuilder":
+    def as_shipped(self) -> Self:
         self._status = "shipped"
         return self
 
@@ -126,7 +127,7 @@ class OrderBuilder:
             id=self._id,
             customer_id=self._customer_id,
             lines=self._lines,
-            status=self._status,  # type: ignore[arg-type]
+            status=self._status,  # ty: ignore[invalid-argument-type]
         )
 ```
 
@@ -205,7 +206,7 @@ def make_order(
             id=next_id,
             customer_id=99,
             lines=[OrderLine(sku=sku, quantity=quantity, unit_price_cents=500)],
-            status=status,  # type: ignore[arg-type]
+            status=status,  # ty: ignore[invalid-argument-type]
         )
         orders.save(order)
         next_id += 1
@@ -250,7 +251,7 @@ def test_start_picking_transitions_order_to_picking(
 
     service.start_picking(order.id)
 
-    assert orders.get(order.id).status == "picking"  # type: ignore[union-attr]
+    assert orders.get(order.id).status == "picking"  # ty: ignore[missing-union-attribute]
 
 
 def test_start_picking_raises_when_stock_insufficient(
@@ -294,7 +295,7 @@ def test_ship_transitions_order_to_shipped(
 
     service.ship(order.id)
 
-    assert orders.get(order.id).status == "shipped"  # type: ignore[union-attr]
+    assert orders.get(order.id).status == "shipped"  # ty: ignore[missing-union-attribute]
 
 
 def test_ship_sends_notification(
@@ -342,7 +343,7 @@ def test_cancel_succeeds_from_cancellable_statuses(
 
     service.cancel(order.id)
 
-    assert orders.get(order.id).status == "cancelled"  # type: ignore[union-attr]
+    assert orders.get(order.id).status == "cancelled"  # ty: ignore[missing-union-attribute]
 
 
 def test_cancel_shipped_order_raises(
@@ -438,7 +439,7 @@ class TestOrderPickingWorkflow:
 
         service.start_picking(order.id)
 
-        assert orders.get(order.id).status == "picking"  # type: ignore[union-attr]
+        assert orders.get(order.id).status == "picking"  # ty: ignore[missing-union-attribute]
 
     def test_picking_order_ships_and_notifies_customer(
         self,
@@ -472,7 +473,7 @@ class TestOrderCancellationWorkflow:
 
         service.cancel(order.id)
 
-        assert orders.get(order.id).status == "cancelled"  # type: ignore[union-attr]
+        assert orders.get(order.id).status == "cancelled"  # ty: ignore[missing-union-attribute]
 
     def test_shipped_order_cannot_be_cancelled(
         self,

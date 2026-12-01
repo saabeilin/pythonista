@@ -241,12 +241,11 @@ Use `pydantic-settings` — same pattern as services, different settings class:
 
 ```python
 from pydantic import Field
-from pydantic_settings import BaseSettings
-from pydantic import ConfigDict
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class ToolSettings(BaseSettings):
-    model_config = ConfigDict(env_file=".env", frozen=True)
+    model_config = SettingsConfigDict(env_file=".env", frozen=True)
 
     api_url: str = Field(alias="API_URL")
     api_key: str = Field(alias="API_KEY")

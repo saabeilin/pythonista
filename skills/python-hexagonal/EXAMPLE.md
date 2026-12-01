@@ -39,7 +39,6 @@ tests/
 ```python
 """Domain models for the fulfilment service."""
 
-from __future__ import annotations
 
 from typing import Literal
 
@@ -81,7 +80,6 @@ class Order(BaseModel):
 ```python
 """Port definitions — all I/O enters the domain through these."""
 
-from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
@@ -117,7 +115,6 @@ class Notifier(ABC):
 ```python
 """Pure business rules — no I/O, no side effects, trivially testable."""
 
-from __future__ import annotations
 
 from collections.abc import Sequence
 
@@ -145,7 +142,6 @@ def can_cancel(order: Order) -> bool:
 ```python
 """Fulfilment domain service — orchestrates ports and rules."""
 
-from __future__ import annotations
 
 import logging
 
@@ -227,7 +223,6 @@ class FulfilmentService:
 ```python
 """In-memory adapters for use in tests. Import from here — never from src/."""
 
-from __future__ import annotations
 
 from collections.abc import Sequence
 
@@ -350,7 +345,7 @@ def test_start_picking_transitions_to_picking(
     stock.set("WIDGET-A", 10)
     result = service.start_picking(pending_order.id)
     assert result.status == "picking"
-    assert orders.get(pending_order.id).status == "picking"  # type: ignore[union-attr]
+    assert orders.get(pending_order.id).status == "picking"  # ty: ignore[missing-union-attribute]
 
 
 def test_start_picking_raises_when_insufficient_stock(

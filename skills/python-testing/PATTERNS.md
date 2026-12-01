@@ -62,7 +62,7 @@ def make_order(
             id=next_id,
             customer_id=customer_id,
             lines=[OrderLine(sku=sku, quantity=quantity, unit_price_cents=500)],
-            status=status,  # type: ignore[arg-type]
+            status=status,  # ty: ignore[invalid-argument-type]
         )
         orders.save(order)
         next_id += 1
@@ -80,6 +80,9 @@ Builders make the test's intent obvious at a glance:
 
 ```python
 # tests/builders.py
+from typing import Self
+
+
 class OrderBuilder:
     def __init__(self) -> None:
         self._id = 1
@@ -89,19 +92,19 @@ class OrderBuilder:
         ]
         self._status: str = "pending"
 
-    def with_id(self, order_id: int) -> "OrderBuilder":
+    def with_id(self, order_id: int) -> Self:
         self._id = order_id
         return self
 
-    def with_line(self, sku: str, qty: int, price: int = 500) -> "OrderBuilder":
+    def with_line(self, sku: str, qty: int, price: int = 500) -> Self:
         self._lines.append(OrderLine(sku=sku, quantity=qty, unit_price_cents=price))
         return self
 
-    def as_picking(self) -> "OrderBuilder":
+    def as_picking(self) -> Self:
         self._status = "picking"
         return self
 
-    def as_shipped(self) -> "OrderBuilder":
+    def as_shipped(self) -> Self:
         self._status = "shipped"
         return self
 
@@ -110,7 +113,7 @@ class OrderBuilder:
             id=self._id,
             customer_id=self._customer_id,
             lines=self._lines,
-            status=self._status,  # type: ignore[arg-type]
+            status=self._status,  # ty: ignore[invalid-argument-type]
         )
 
 

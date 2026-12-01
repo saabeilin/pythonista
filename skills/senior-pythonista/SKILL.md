@@ -71,8 +71,9 @@ Status = Literal["pending", "running", "done", "failed"]
 ```
 
 Never use `Any` without a comment explaining why it is unavoidable.
-Never use string annotations (`"MyClass"`) — use `from __future__ import annotations`
-if forward references are needed.
+Never use string annotations (`"MyClass"`). On Python 3.14+ annotations are
+evaluated lazily, so forward references work as bare names. On 3.13 and older,
+add `from __future__ import annotations` when forward references are needed.
 
 ### 3. Pydantic Models
 
@@ -103,10 +104,10 @@ Use `model_copy(update={...})` for "modified" instances.
 For settings / environment config:
 
 ```python
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
-    model_config = ConfigDict(frozen=True)
+    model_config = SettingsConfigDict(frozen=True)
 
     database_url: str = Field(alias="DATABASE_URL")
     api_key: str = Field(alias="API_KEY")
@@ -193,20 +194,16 @@ except (ValueError, KeyError) as exc:
 
 # Result type for expected failures (no exceptions as control flow)
 from dataclasses import dataclass
-from typing import Generic, TypeVar
-
-T = TypeVar("T")
-E = TypeVar("E")
 
 @dataclass(frozen=True)
-class Ok(Generic[T]):
+class Ok[T]:
     value: T
 
 @dataclass(frozen=True)
-class Err(Generic[E]):
+class Err[E]:
     error: E
 
-Result = Ok[T] | Err[E]
+type Result[T, E] = Ok[T] | Err[E]
 
 def parse_order_id(raw: str) -> Result[int, str]:
     try:
@@ -214,11 +211,8 @@ def parse_order_id(raw: str) -> Result[int, str]:
     except ValueError:
         return Err(f"Invalid order id: {raw!r}")
 
-# Exhaustive matching
-from typing import Never
-
-def assert_never(value: Never) -> Never:
-    raise AssertionError(f"Unhandled case: {value!r}")
+# Exhaustive matching — use the stdlib helper, do not redefine it
+from typing import assert_never
 ```
 
 ### 7. Static Analysis — Always Last

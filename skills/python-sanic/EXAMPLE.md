@@ -90,7 +90,6 @@ components:
 # Source: openapi.yaml
 # DO NOT EDIT
 
-from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 from pydantic import BaseModel
@@ -140,7 +139,6 @@ class TasksBlueprint(Blueprint):
 ## `domain/models.py`
 
 ```python
-from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 from pydantic import BaseModel, ConfigDict
@@ -300,7 +298,7 @@ class FakeTaskService:
         return Task(
             id=task_id,
             title="Test task",
-            status=status,  # type: ignore[arg-type]
+            status=status,  # ty: ignore[invalid-argument-type]
             assigned_to=assigned_to,
             created_at=datetime(2025, 1, 1, tzinfo=timezone.utc),
         )
@@ -340,7 +338,6 @@ def mock_auth():
         yield
 
 
-@pytest.mark.asyncio
 async def test_list_tasks_returns_only_user_tasks(
     app: sanic.Sanic,
     fake_task_service: FakeTaskService,
@@ -348,39 +345,36 @@ async def test_list_tasks_returns_only_user_tasks(
     fake_task_service.seed(FakeTaskService.make_task("t-1", assigned_to="user-99"))
     fake_task_service.seed(FakeTaskService.make_task("t-2", assigned_to="other-user"))
 
-    _, response = await app.test_client.get("/tasks")
+    _, response = await app.asgi_client.get("/tasks")
 
     assert response.status == 200
     assert len(response.json) == 1
     assert response.json[0]["id"] == "t-1"
 
 
-@pytest.mark.asyncio
 async def test_get_task_returns_403_for_other_users_task(
     app: sanic.Sanic,
     fake_task_service: FakeTaskService,
 ) -> None:
     fake_task_service.seed(FakeTaskService.make_task("t-1", assigned_to="someone-else"))
 
-    _, response = await app.test_client.get("/tasks/t-1")
+    _, response = await app.asgi_client.get("/tasks/t-1")
 
     assert response.status == 403
 
 
-@pytest.mark.asyncio
 async def test_get_task_returns_404_when_not_found(app: sanic.Sanic) -> None:
-    _, response = await app.test_client.get("/tasks/nonexistent")
+    _, response = await app.asgi_client.get("/tasks/nonexistent")
     assert response.status == 404
 
 
-@pytest.mark.asyncio
 async def test_complete_task_returns_completed_status(
     app: sanic.Sanic,
     fake_task_service: FakeTaskService,
 ) -> None:
     fake_task_service.seed(FakeTaskService.make_task("t-1", assigned_to="user-99", status="open"))
 
-    _, response = await app.test_client.post("/tasks/t-1/complete")
+    _, response = await app.asgi_client.post("/tasks/t-1/complete")
 
     assert response.status == 200
     assert response.json["status"] == "completed"

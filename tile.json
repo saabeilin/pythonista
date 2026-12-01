@@ -1,6 +1,6 @@
 {
   "name": "saabeilin/pythonista",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "summary": "When working with Python code",
   "description": "Multi-level tile covering most common Python use-cases",
   "private": true,

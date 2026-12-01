@@ -12,8 +12,18 @@ and domain logic via pure unit tests (no Sanic involved).
 [tool.pytest.ini_options]
 addopts = "-ra -q --strict-markers"
 testpaths = ["tests/unit", "tests/workflow"]
-asyncio_mode = "auto"   # pytest-asyncio
+asyncio_mode = "auto"   # pytest-asyncio: no @pytest.mark.asyncio needed
 ```
+
+The test clients come from the `sanic-testing` package — add it to the test
+dependency group. It attaches two clients to every app:
+
+| Client | Type | Use |
+|--------|------|-----|
+| `app.asgi_client` | `SanicASGITestClient` | `async` tests — `await app.asgi_client.get(...)` |
+| `app.test_client` | `SanicTestClient` | sync tests only — starts a real server; its calls are not awaitable |
+
+Both are properties, not methods. Use `asgi_client` in async tests.
 
 ---
 
@@ -106,19 +116,18 @@ class FakeOrderService:
 # tests/workflow/test_orders_api.py
 import pytest
 import sanic
-from sanic.test.manager import SanicTestClient
+from sanic_testing.testing import SanicASGITestClient
 from myservice.domain.models import Order
 from tests.fakes.services import FakeOrderService
 
 
 @pytest.fixture
-def client(app: sanic.Sanic) -> SanicTestClient:
-    return app.test_client()
+def client(app: sanic.Sanic) -> SanicASGITestClient:
+    return app.asgi_client
 
 
-@pytest.mark.asyncio
 async def test_list_orders_returns_200(
-    client: SanicTestClient,
+    client: SanicASGITestClient,
     fake_order_service: FakeOrderService,
 ) -> None:
     fake_order_service.seed(
@@ -136,9 +145,8 @@ async def test_list_orders_returns_200(
     assert data[0]["id"] == "1"
 
 
-@pytest.mark.asyncio
 async def test_get_order_returns_404_when_not_found(
-    client: SanicTestClient,
+    client: SanicASGITestClient,
 ) -> None:
     _, response = await client.get(
         "/orders/nonexistent/",
@@ -148,9 +156,8 @@ async def test_get_order_returns_404_when_not_found(
     assert response.status == 404
 
 
-@pytest.mark.asyncio
 async def test_create_order_returns_201(
-    client: SanicTestClient,
+    client: SanicASGITestClient,
     fake_order_service: FakeOrderService,
 ) -> None:
     _, response = await client.post(
@@ -163,9 +170,8 @@ async def test_create_order_returns_201(
     assert response.json["status"] == "pending"
 
 
-@pytest.mark.asyncio
 async def test_create_order_rejects_invalid_body(
-    client: SanicTestClient,
+    client: SanicASGITestClient,
 ) -> None:
     _, response = await client.post(
         "/orders/",
@@ -226,7 +232,6 @@ def order_service(order_repo: FakeOrderRepository) -> OrderService:
     return OrderService(repository=order_repo)
 
 
-@pytest.mark.asyncio
 async def test_create_order_sets_pending_status(
     order_service: OrderService,
     order_repo: FakeOrderRepository,

@@ -42,11 +42,8 @@ class RawEvent(TypedDict):
     type: str
     payload: dict[str, object]
 
-# Never / exhaustive matching
-from typing import Never
-
-def assert_never(x: Never) -> Never:
-    raise AssertionError(f"Unhandled: {x!r}")
+# Exhaustive matching — stdlib since 3.11, do not redefine
+from typing import assert_never
 ```
 
 ---
@@ -54,6 +51,8 @@ def assert_never(x: Never) -> Never:
 ## Pydantic
 
 ```python
+from typing import Self
+
 from pydantic import BaseModel, Field, ConfigDict, field_validator, model_validator
 
 class Item(BaseModel):
@@ -70,7 +69,7 @@ class Item(BaseModel):
         return v.upper().strip()
 
     @model_validator(mode="after")
-    def check_price_tag_consistency(self) -> "Item":
+    def check_price_tag_consistency(self) -> Self:
         if "sale" in self.tags and self.price_cents == 0:
             raise ValueError("Sale items must have a price")
         return self
@@ -79,10 +78,10 @@ class Item(BaseModel):
 updated = item.model_copy(update={"price_cents": 999})
 
 # Settings
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
-    model_config = ConfigDict(env_file=".env", frozen=True)
+    model_config = SettingsConfigDict(env_file=".env", frozen=True)
     api_key: str = Field(alias="API_KEY")
     debug: bool = Field(default=False, alias="DEBUG")
 ```
@@ -98,8 +97,9 @@ match event:
         handle_order(oid)
     case {"type": "cancel"}:
         handle_cancel()
-    case _ as unknown:
-        assert_never(unknown)   # type: ignore[arg-type]
+    case _:
+        # A dict is never exhausted, so assert_never does not apply here
+        raise ValueError(f"Unknown event: {event!r}")
 
 # With guard
 match value:
@@ -119,17 +119,14 @@ match value:
 
 ```python
 from dataclasses import dataclass
-from typing import Generic, TypeVar
-
-T = TypeVar("T"); E = TypeVar("E")
 
 @dataclass(frozen=True)
-class Ok(Generic[T]): value: T
+class Ok[T]: value: T
 
 @dataclass(frozen=True)
-class Err(Generic[E]): error: E
+class Err[E]: error: E
 
-Result = Ok[T] | Err[E]
+type Result[T, E] = Ok[T] | Err[E]
 
 # Usage
 def divide(a: float, b: float) -> Result[float, str]:

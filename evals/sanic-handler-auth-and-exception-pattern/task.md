@@ -22,7 +22,6 @@ The following stub files define the existing infrastructure. Extract them before
 =============== FILE: docservice/domain/__init__.py ===============
 
 =============== FILE: docservice/domain/models.py ===============
-from __future__ import annotations
 from pydantic import BaseModel, Field, ConfigDict
 
 
@@ -44,7 +43,6 @@ class CreateDocumentRequest(BaseModel):
 =============== FILE: docservice/infrastructure/__init__.py ===============
 
 =============== FILE: docservice/infrastructure/auth.py ===============
-from __future__ import annotations
 from dataclasses import dataclass
 import sanic
 
@@ -66,7 +64,6 @@ def get_auth_context(request: sanic.Request) -> AuthContext:
     return AuthContext(user_id=user_id, scopes=["read", "write"])
 
 =============== FILE: docservice/infrastructure/exceptions.py ===============
-from __future__ import annotations
 import contextlib
 import logging
 import sanic
@@ -87,7 +84,6 @@ async def handle_service_exceptions(logger: logging.Logger) -> AsyncGenerator[No
         raise sanic.exceptions.Forbidden(str(exc)) from exc
 
 =============== FILE: docservice/domain/services.py ===============
-from __future__ import annotations
 from docservice.domain.models import Document, CreateDocumentRequest
 from docservice.infrastructure.auth import AuthContext
 

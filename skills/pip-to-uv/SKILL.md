@@ -22,7 +22,10 @@ lists the change, the reason, and the common mistake to avoid.
 1. Ensure `pyproject.toml` exists and has a `[project]` table with
    `requires-python`. If the project still uses only `requirements*.txt`, port
    dependencies to `pyproject.toml` first.
-2. Run `uv lock` to generate `uv.lock`. **Commit it immediately.** Every
+2. Run `uv python pin <version>` to write `.python-version` and commit it. uv
+   reads this file in every environment (local, Docker, CI) to choose the
+   interpreter, and downloads a matching Python when the host has none.
+3. Run `uv lock` to generate `uv.lock`. **Commit it immediately.** Every
    downstream step (Dockerfile, CI, Dependabot) depends on it being in the
    repo.
 
@@ -38,14 +41,17 @@ RUN pip install -r requirements.txt
 
 **After:**
 ```dockerfile
+COPY --from=ghcr.io/astral-sh/uv:<uv-version> /uv /uvx /bin/
 COPY pyproject.toml uv.lock ./
-RUN pip3 install uv \
-    && uv sync --frozen --no-install-project --group <group>
+RUN uv sync --locked --no-install-project --group <group>
 ```
 
 Key flags:
-- `--frozen` — fails the build if `uv.lock` is out of date; never silently
-  re-resolves.
+- `COPY --from=ghcr.io/astral-sh/uv:<uv-version>` — copies the uv binary from
+  the official image. Pin the tag; do not `pip install uv`.
+- `--locked` — fails the build if `uv.lock` does not match `pyproject.toml`;
+  never silently re-resolves. Do not use `--frozen` for this: `--frozen` uses
+  the lockfile as-is and never checks it, so a stale lockfile passes.
 - `--no-install-project` — skips installing the project itself (only deps),
   which is correct when source is copied separately in a later `ADD`/`COPY`.
 
@@ -65,26 +71,26 @@ Replace `actions/setup-python` + `pip install` with `astral-sh/setup-uv`.
 
 **After:**
 ```yaml
-- uses: astral-sh/setup-uv@v4
-  with:
-    python-version-file: ".python-version"
-- run: uv sync --frozen --group <group>
+- uses: astral-sh/setup-uv@v10.4.0
+- run: uv sync --locked --group <group>
 ```
 
 ### Rules
 
-**Always set `python-version-file`** on any job that runs `uv sync`.  
-Without it, uv uses whatever Python the GitHub runner provides, which can be
-older than `requires-python` in `pyproject.toml`. The build appears to succeed
-but runs against the wrong interpreter.
+**Commit `.python-version`; do not configure Python in the action.**  
+`astral-sh/setup-uv` has no `python-version-file` input. uv itself reads
+`.python-version` (and respects `requires-python`), and downloads a matching
+interpreter when the runner does not have one. Use the action's
+`python-version` input only to override it, e.g. in a version matrix.
 
-**Always use `--frozen` in CI.**  
-Plain `uv sync` will silently re-resolve and update deps if `uv.lock` drifts.
-With `--frozen`, the job fails loudly instead — which is what you want in CI.
+**Always use `--locked` in CI.**  
+Plain `uv sync` silently re-resolves and updates `uv.lock` when it drifts from
+`pyproject.toml`. `--frozen` skips the check altogether and installs the stale
+lockfile. With `--locked`, the job fails loudly instead — which is what you
+want in CI.
 
-**Exception — tooling-only jobs (e.g. ruff via `uvx`):**  
-Jobs that run `uvx ruff check` or similar one-off tools never call `uv sync`,
-so they don't need `python-version-file`. Omitting it there is intentional.
+**Pin the action to a full version** (`@v10.4.0`). setup-uv publishes no
+floating major tag.
 
 ### Avoid nested `uv run`
 
@@ -110,7 +116,7 @@ Replace `pip`, `python -m venv`, and bare `python` calls:
 |--------|-------|
 | `pip install -r requirements.txt` | `uv sync --group <group>` |
 | `python -m pytest ...` | `uv run pytest ...` |
-| `python -m mypy src/` | `uv run mypy src/` |
+| `python -m mypy src/` | `uv run ty check` (or `uv run mypy src/` if the project keeps mypy) |
 
 **Naming targets correctly:**  
 `uv lock --upgrade` upgrades within the constraints in `pyproject.toml`,
@@ -144,7 +150,7 @@ Delete the old venv (created by `python -m venv`) and let uv rebuild it:
 
 ```bash
 rm -rf .venv
-uv sync --frozen --group dev --group test
+uv sync --locked --group dev --group test
 ```
 
 uv creates a uv-managed `.venv` in the same location. You can verify by
@@ -157,9 +163,10 @@ checking `.venv/pyvenv.cfg` — it will contain a `uv =` line after recreation.
 Before opening the PR, verify:
 
 - [ ] `uv.lock` is committed
-- [ ] Dockerfile: `COPY pyproject.toml uv.lock` + `--frozen` in `uv sync`
-- [ ] CI: `python-version-file` set on every `astral-sh/setup-uv` step that calls `uv sync`
-- [ ] CI: all `uv sync` calls use `--frozen`
+- [ ] `.python-version` is committed
+- [ ] Dockerfile: uv copied from the pinned official image, `COPY pyproject.toml uv.lock`, `--locked` in `uv sync`
+- [ ] CI: `astral-sh/setup-uv` pinned to a full version; no `python-version-file` input (it does not exist)
+- [ ] CI: all `uv sync` calls use `--locked`
 - [ ] CI: no `uv run make <target>` wrapping a target that already calls `uv run`
 - [ ] Makefile: no targets named `*patch` if they actually do minor-version upgrades
 - [ ] `dependabot.yml`: ecosystem changed from `pip` to `uv`
@@ -169,13 +176,15 @@ Before opening the PR, verify:
 
 ## Common mistakes (from real code review)
 
-1. **`uv.lock` not committed** — breaks Dockerfile build, CI with `--frozen`,
+1. **`uv.lock` not committed** — breaks Dockerfile build, CI with `--locked`,
    and Dependabot in one shot.
-2. **`python-version-file` missing** — CI silently uses runner Python, which
-   may be older than `requires-python`.
+2. **`.python-version` not committed** — uv falls back to any interpreter that
+   satisfies `requires-python`, so local, Docker and CI can run different
+   Python versions.
 3. **Nested `uv run`** — `uv run make target` when the target already calls
    `uv run pytest`.
-4. **`uv sync` without `--frozen` in CI** — allows silent dep drift; defeats
-   the purpose of a lockfile.
+4. **`uv sync` without `--locked` in CI** — plain `uv sync` rewrites a stale
+   lockfile, and `--frozen` installs it unchecked; both defeat the purpose of a
+   lockfile.
 5. **`package-ecosystem: "pip"` left in Dependabot** — the most-forgotten
    one-liner in the migration.

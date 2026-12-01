@@ -34,7 +34,6 @@ NOT be edited.
 
 =============== FILE: notesvc/dtos.py ===============
 # Generated from openapi.yaml. DO NOT EDIT.
-from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 from pydantic import BaseModel, Field
@@ -57,7 +56,6 @@ class NoteResponse(BaseModel):
 
 =============== FILE: notesvc/infrastructure/auth.py ===============
 # Generated/shared infrastructure. DO NOT EDIT.
-from __future__ import annotations
 from dataclasses import dataclass
 from fastapi import HTTPException, Request
 
@@ -79,7 +77,6 @@ async def get_auth_context(request: Request) -> AuthContext:
 
 =============== FILE: notesvc/controllers/notes_controller_base.py ===============
 # Generated from openapi.yaml. DO NOT EDIT.
-from __future__ import annotations
 from fastapi import APIRouter, Depends
 from notesvc.dtos import CreateNoteRequest, NoteResponse
 from notesvc.infrastructure.auth import AuthContext, get_auth_context
@@ -128,8 +125,6 @@ class BaseNotesController:
 =============== FILE: notesvc/domain/__init__.py ===============
 
 =============== FILE: notesvc/domain/exceptions.py ===============
-from __future__ import annotations
-
 
 class DomainError(Exception):
     ...
@@ -143,7 +138,6 @@ class ForbiddenError(DomainError):
     ...
 
 =============== FILE: notesvc/domain/models.py ===============
-from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 from pydantic import BaseModel, ConfigDict
@@ -160,7 +154,6 @@ class Note(BaseModel):
     created_at: datetime
 
 =============== FILE: notesvc/domain/services.py ===============
-from __future__ import annotations
 from datetime import datetime, timezone
 from notesvc.domain.exceptions import ForbiddenError, NotFoundError
 from notesvc.domain.models import Note

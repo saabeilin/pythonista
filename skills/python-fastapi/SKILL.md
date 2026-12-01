@@ -237,10 +237,11 @@ composition root already assembled off `app.state`:
 ```python
 # dependencies.py
 from fastapi import Request
+from myservice.composition import Container
 from myservice.domain.services import OrderService
 
 
-def get_container(request: Request) -> "Container":
+def get_container(request: Request) -> Container:
     return request.app.state.container
 
 
