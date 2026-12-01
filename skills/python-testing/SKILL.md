@@ -101,7 +101,7 @@ markers = [
 ]
 
 [tool.ruff.lint]
-select = ["C901"]
+extend-select = ["C901"]   # extend-select keeps ruff's default rules; select would replace them
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10
@@ -180,7 +180,7 @@ class TestOrderApprovalWorkflow:
 
         service.start_picking(order.id)
 
-        assert orders.get(order.id).status == "picking"  # type: ignore[union-attr]
+        assert orders.get(order.id).status == "picking"  # ty: ignore[missing-union-attribute]
 
     def test_picking_order_can_ship(
         self,

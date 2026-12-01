@@ -302,12 +302,11 @@ Use `pydantic-settings` for any config that isn't Django-native:
 ```python
 # infrastructure/config.py
 from pydantic import Field
-from pydantic_settings import BaseSettings
-from pydantic import ConfigDict
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class AppSettings(BaseSettings):
-    model_config = ConfigDict(env_file=".env", frozen=True)
+    model_config = SettingsConfigDict(env_file=".env", frozen=True)
 
     payment_api_key: str = Field(alias="PAYMENT_API_KEY")
     feature_new_checkout: bool = Field(default=False, alias="FEATURE_NEW_CHECKOUT")

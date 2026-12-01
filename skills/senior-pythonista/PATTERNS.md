@@ -5,14 +5,14 @@ Common implementation patterns. Load this file when implementing any of these co
 ## Configuration Management
 
 ```python
-from pydantic import Field, ConfigDict
-from pydantic_settings import BaseSettings
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     """Load config from environment or .env file."""
 
-    model_config = ConfigDict(env_file=".env", frozen=True)
+    model_config = SettingsConfigDict(env_file=".env", frozen=True)
 
     database_url: str = Field(alias="DATABASE_URL")
     api_key: str = Field(alias="API_KEY")
@@ -37,6 +37,8 @@ def get_settings() -> Settings:
 ```python
 import asyncio
 from collections.abc import AsyncIterator
+from typing import Self
+
 import httpx
 
 
@@ -48,7 +50,7 @@ class HttpAdapter:
     async def close(self) -> None:
         await self._client.aclose()
 
-    async def __aenter__(self) -> "HttpAdapter":
+    async def __aenter__(self) -> Self:
         return self
 
     async def __aexit__(self, *_: object) -> None:
@@ -57,7 +59,7 @@ class HttpAdapter:
     async def get_json(self, path: str) -> dict[str, object]:
         response = await self._client.get(path)
         response.raise_for_status()
-        return response.json()  # type: ignore[no-any-return]
+        return response.json()
 
 
 # Async generator for streaming results
@@ -69,10 +71,10 @@ async def paginate(
     page = 0
     while True:
         data = await adapter.get_json(f"{path}?page={page}&size={page_size}")
-        items = data.get("items", [])
-        if not items:
+        items = data.get("items")
+        if not isinstance(items, list) or not items:
             return
-        yield items  # type: ignore[misc]
+        yield items
         page += 1
 ```
 
@@ -84,27 +86,20 @@ Use when a failure is *expected and recoverable* — not for programmer errors.
 
 ```python
 from dataclasses import dataclass
-from typing import Generic, TypeVar, Never
-
-T = TypeVar("T")
-E = TypeVar("E")
+from typing import assert_never
 
 
 @dataclass(frozen=True)
-class Ok(Generic[T]):
+class Ok[T]:
     value: T
 
 
 @dataclass(frozen=True)
-class Err(Generic[E]):
+class Err[E]:
     error: E
 
 
-Result = Ok[T] | Err[E]
-
-
-def assert_never(value: Never) -> Never:
-    raise AssertionError(f"Unhandled case: {value!r}")
+type Result[T, E] = Ok[T] | Err[E]
 
 
 # Usage
@@ -157,13 +152,11 @@ log.info("order.approved", order_id=order_id, amount_cents=amount)
 import time
 import logging
 from collections.abc import Callable
-from typing import TypeVar
 
-T = TypeVar("T")
 logger = logging.getLogger(__name__)
 
 
-def with_retry(
+def with_retry[T](
     fn: Callable[[], T],
     *,
     max_attempts: int = 3,

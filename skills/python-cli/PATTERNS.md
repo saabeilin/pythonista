@@ -18,7 +18,8 @@ with typer.progressbar(items, label="Processing orders") as progress:
 
 ### Progress bar with async work
 
-`typer.progressbar` is sync — collect items first, then iterate:
+`typer.progressbar` is a plain sync context manager and iterator, so it works
+inside a coroutine: collect items first, then `await` each step in the loop.
 
 ```python
 async def _reprocess(limit: int) -> None:
@@ -28,13 +29,15 @@ async def _reprocess(limit: int) -> None:
 
         with typer.progressbar(orders, label="Reprocessing") as progress:
             for order in progress:
-                # Run async work inside sync progress bar
-                asyncio.get_event_loop().run_until_complete(
-                    container.order_service.reprocess(order.id)
-                )
+                await container.order_service.reprocess(order.id)
     finally:
         await container.close()
 ```
+
+Never call `asyncio.get_event_loop().run_until_complete()` here: the loop is
+already running, so it raises `RuntimeError`, and on Python 3.14
+`get_event_loop()` also raises when no loop is set. `asyncio.run()` in the
+sync Typer command is the only entry point into async code.
 
 For large async workloads where collecting first isn't practical,
 use a manual counter instead:

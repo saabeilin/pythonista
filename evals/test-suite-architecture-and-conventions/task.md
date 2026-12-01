@@ -15,7 +15,6 @@ The following source files define the domain. Extract them before beginning.
 =============== FILE: src/subscriptions/domain/__init__.py ===============
 
 =============== FILE: src/subscriptions/domain/models.py ===============
-from __future__ import annotations
 from pydantic import BaseModel, Field, ConfigDict
 
 
@@ -37,7 +36,6 @@ class BillingRecord(BaseModel):
     description: str
 
 =============== FILE: src/subscriptions/domain/ports.py ===============
-from __future__ import annotations
 from typing import Protocol
 from collections.abc import Sequence
 from subscriptions.domain.models import Subscription
@@ -49,8 +47,6 @@ class SubscriptionRepository(Protocol):
     def list_by_status(self, status: str) -> Sequence[Subscription]: ...
 
 =============== FILE: src/subscriptions/domain/rules.py ===============
-from __future__ import annotations
-
 VALID_TRANSITIONS: dict[str, set[str]] = {
     "trial": {"active", "cancelled"},
     "active": {"suspended", "cancelled"},
@@ -73,7 +69,6 @@ def calculate_prorated_billing_cents(
     return round(monthly_price_cents * days_in_period / total_days_in_month)
 
 =============== FILE: src/subscriptions/domain/services.py ===============
-from __future__ import annotations
 from subscriptions.domain.models import Subscription, BillingRecord
 from subscriptions.domain.ports import SubscriptionRepository
 from subscriptions.domain.rules import can_transition, calculate_prorated_billing_cents

@@ -74,26 +74,30 @@ Untyped code silently accumulates bugs.
 def parse(raw: Any) -> Any:
     ...
 
-# GOOD — be specific; use TypeVar or overloads if needed
+# GOOD — be specific; use type parameters (`def f[T](...)`) or overloads if needed
 def parse(raw: str) -> dict[str, object]:
     ...
 ```
 
 If `Any` is genuinely necessary (e.g. wrapping a dynamic third-party lib),
-add a `# type: ignore[...]` comment with a brief explanation.
+add a `# ty: ignore[<rule>]` comment naming the ty rule, with a brief
+explanation. Never use a bare `# ty: ignore` or mypy-style codes such as
+`# type: ignore[arg-type]`.
 
 ---
 
-### ❌ String-quoted forward references (pre-3.10 style)
+### ❌ String-quoted forward references
 
 ```python
 # BAD
 def get(self) -> "User": ...
 
-# GOOD — use `from __future__ import annotations` at the top of the file
-from __future__ import annotations
+# GOOD — Python 3.14+ evaluates annotations lazily (PEP 649/749)
 def get(self) -> User: ...
 ```
+
+On Python 3.13 and older, add `from __future__ import annotations` at the top
+of the file instead of quoting the name. On 3.14+ the import is not needed.
 
 ---
 
@@ -151,7 +155,6 @@ every call (even though Python caches the result).
 - `TYPE_CHECKING` guard for type-only imports that would create circular
   dependencies at runtime:
   ```python
-  from __future__ import annotations
   from typing import TYPE_CHECKING
   if TYPE_CHECKING:
       from mymodule import HeavyType

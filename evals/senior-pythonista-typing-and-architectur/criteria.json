@@ -59,7 +59,7 @@
     },
     {
       "name": "No forward-ref string annotations",
-      "description": "Forward references use 'from __future__ import annotations' — NOT string literal type hints like 'MyClass' in signatures",
+      "description": "Forward references are bare names (Python 3.14+ lazy annotations, or 'from __future__ import annotations' on 3.13 and older) — NOT string literal type hints like 'MyClass' in signatures",
       "max_score": 6
     },
     {

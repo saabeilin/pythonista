@@ -179,7 +179,7 @@ markers = [
 ]
 
 [tool.ruff.lint]
-select = ["C901"]
+extend-select = ["C901"]   # extend-select keeps ruff's default rules; select would replace them
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10

@@ -30,7 +30,6 @@ before beginning. Do not modify them.
 =============== FILE: shipmentsvc/__init__.py ===============
 
 =============== FILE: shipmentsvc/config.py ===============
-from __future__ import annotations
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -44,8 +43,6 @@ class Settings(BaseSettings):
 =============== FILE: shipmentsvc/domain/__init__.py ===============
 
 =============== FILE: shipmentsvc/domain/exceptions.py ===============
-from __future__ import annotations
-
 
 class DomainError(Exception):
     """Base for all domain-level failures."""
@@ -63,7 +60,6 @@ class ConflictError(DomainError):
     ...
 
 =============== FILE: shipmentsvc/domain/models.py ===============
-from __future__ import annotations
 from pydantic import BaseModel, ConfigDict
 
 
@@ -76,7 +72,6 @@ class Shipment(BaseModel):
     carrier_id: str
 
 =============== FILE: shipmentsvc/domain/services.py ===============
-from __future__ import annotations
 from shipmentsvc.domain.exceptions import ForbiddenError, NotFoundError
 from shipmentsvc.domain.models import Shipment
 
@@ -104,8 +99,6 @@ class CarrierService:
 =============== FILE: shipmentsvc/infrastructure/__init__.py ===============
 
 =============== FILE: shipmentsvc/infrastructure/db.py ===============
-from __future__ import annotations
-
 
 class Engine:
     """Stub async engine. Constructed synchronously; connects lazily."""
@@ -123,7 +116,6 @@ def create_engine(database_url: str) -> Engine:
     return Engine(database_url)
 
 =============== FILE: shipmentsvc/infrastructure/repositories.py ===============
-from __future__ import annotations
 from shipmentsvc.domain.models import Shipment
 from shipmentsvc.infrastructure.db import Engine
 

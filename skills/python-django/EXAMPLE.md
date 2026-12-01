@@ -39,7 +39,6 @@ myproject/
 ## `orders/domain/models.py`
 
 ```python
-from __future__ import annotations
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -98,7 +97,6 @@ class OrderLine(models.Model):
 ## `orders/infrastructure/db/repositories.py`
 
 ```python
-from __future__ import annotations
 from django.db import transaction
 from orders.domain.models import Order as DomainOrder, OrderLine as DomainLine
 from orders.infrastructure.db import models as db
@@ -146,7 +144,7 @@ class DjangoOrderRepository:
         return DomainOrder(
             id=row.pk,
             customer_id=row.customer_id,
-            status=row.status,  # type: ignore[arg-type]
+            status=row.status,  # ty: ignore[invalid-argument-type]
             lines=[
                 DomainLine(
                     sku=line.sku,
@@ -198,7 +196,6 @@ def not_found(msg: str = "not found") -> JsonResponse:
 ## `orders/views/orders.py`
 
 ```python
-from __future__ import annotations
 from django.http import HttpRequest, JsonResponse
 from django.views import View
 from django.views.decorators.http import require_GET, require_POST
@@ -405,7 +402,7 @@ def test_repository_roundtrip_preserves_lines(
     )
 
     saved = order_repository.save(order)
-    retrieved = order_repository.get(saved.id)  # type: ignore[arg-type]
+    retrieved = order_repository.get(saved.id)  # ty: ignore[invalid-argument-type]
 
     assert retrieved is not None
     assert len(retrieved.lines) == 1

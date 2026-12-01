@@ -75,7 +75,6 @@ components:
 
 ```python
 # Generated from openapi.yaml. DO NOT EDIT.
-from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 from pydantic import BaseModel, Field
@@ -141,7 +140,6 @@ class BaseTasksController:
 ## `domain/models.py`
 
 ```python
-from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 from pydantic import BaseModel, ConfigDict

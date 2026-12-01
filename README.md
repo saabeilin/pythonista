@@ -48,6 +48,6 @@ acr install github:saabeilin/pythonista
 acr realize
 ```
 
-The first `acr install` asks which agents you use (Claude Code, Codex, Cursor). Pin a version with `github:saabeilin/pythonista@v0.9.0`. Remove the package with `acr uninstall github:saabeilin/pythonista`.
+The first `acr install` asks which agents you use (Claude Code, Codex, Cursor). Pin a version with `github:saabeilin/pythonista@v0.10.0`. Remove the package with `acr uninstall github:saabeilin/pythonista`.
 
 The package is defined in `agent-plugin.yaml`.
